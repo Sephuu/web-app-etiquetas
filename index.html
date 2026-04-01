@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Sephu Etiquetas iPhone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1c1c1e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Header / App Bar -->
+        <header class="app-header">
+            <button id="btn-back" class="icon-btn hidden"><i class="fas fa-chevron-left"></i></button>
+            <h1 id="app-title">Sephu Etiquetas</h1>
+            <button id="btn-settings" class="icon-btn"><i class="fas fa-cog"></i></button>
+        </header>
+
+        <!-- View 1: Selector Panadería -->
+        <main id="view-selector" class="view active-view">
+            <div class="glass-card welcome-card">
+                <h2>Elige tu Panadería</h2>
+                <p>Configuración automática de la cuadrícula de etiquetas.</p>
+                <div class="action-grid mt-2">
+                    <button class="brand-btn maxirico" onclick="app.selectBakery('MaxiRico')">
+                        <i class="fas fa-bread-slice"></i> MaxiRico
+                    </button>
+                    <button class="brand-btn nanas" onclick="app.selectBakery('Nanas')">
+                        <i class="fas fa-cookie-bite"></i> Nanas
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- View 2: Editor de Etiquetas -->
+        <main id="view-editor" class="view">
+            
+            <div class="glass-card mb-2">
+                <h3>1. Imagen Base</h3>
+                
+                <div class="form-group mt-1">
+                    <label>Seleccionar Plantilla</label>
+                    <div class="select-wrapper">
+                        <select id="template-select" class="form-select">
+                            <option value="">-- Elige una plantilla --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex-bw mt-1 mb-1">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">o importa una nueva:</span>
+                    <label for="image-upload" class="text-btn" style="cursor: pointer;">
+                        <i class="fas fa-cloud-upload-alt"></i> Subir imagen
+                    </label>
+                    <input type="file" id="image-upload" accept="image/*" hidden>
+                </div>
+                
+                <div class="preview-container mt-1">
+                    <canvas id="preview-canvas"></canvas>
+                    <div id="preview-placeholder">Vista Previa</div>
+                </div>
+            </div>
+
+            <div class="glass-card mb-2">
+                <h3>2. Configurar Fechas</h3>
+                <div class="form-group">
+                    <label>Fecha de Producción (Lote)</label>
+                    <input type="date" id="input-date-prod">
+                </div>
+                <div class="form-group">
+                    <label>Fecha de Vencimiento</label>
+                    <input type="date" id="input-date-vence">
+                </div>
+                <div class="form-group">
+                    <label>Cantidad de Hojas a imprimir con esta fecha</label>
+                    <input type="number" id="input-qty" value="1" min="1">
+                </div>
+                <button class="primary-btn mt-1" onclick="app.addToQueue()">
+                    <i class="fas fa-plus-circle"></i> Añadir a Cola
+                </button>
+            </div>
+
+            <div class="glass-card mb-4">
+                <div class="flex-bw">
+                    <h3>Cola de Impresión</h3>
+                    <button class="text-btn danger" onclick="app.clearQueue()">Limpiar</button>
+                </div>
+                <ul id="queue-list" class="queue-list mt-1">
+                    <div class="empty-state">No hay etiquetas en espera</div>
+                </ul>
+                <button class="primary-btn generate-btn mt-2" onclick="app.generatePDF()">
+                    <i class="fas fa-file-pdf"></i> Generar e Imprimir PDF
+                </button>
+            </div>
+
+        </main>
+
+        <!-- Modal Ajustes -->
+        <div id="modal-settings" class="modal">
+            <div class="modal-content glass-card blur-heavy">
+                <div class="flex-bw modal-header">
+                    <h3>Ajustes PDF</h3>
+                    <button class="icon-btn" onclick="app.closeSettings()"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="form-group mt-1">
+                    <label>Columnas (Cols)</label>
+                    <input type="number" id="setting-cols" value="5">
+                </div>
+                <div class="form-group">
+                    <label>Filas (Rows)</label>
+                    <input type="number" id="setting-rows" value="4">
+                </div>
+                <div class="form-group">
+                    <label>Espaciado (pts)</label>
+                    <input type="number" id="setting-spacing" value="6">
+                </div>
+                <div class="form-group">
+                    <label>Modo de distribución</label>
+                    <small>Rellenar plana vs Multiplana</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="modal hidden" style="z-index: 9999; justify-content: center; align-items: center;">
+            <div class="spinner"></div>
+            <h3 class="mt-2 text-white" id="loading-text">Generando PDF...</h3>
+        </div>
+
+    </div>
+
+    <!-- jsPDF Loader -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="./main.js"></script>
+</body>
+</html>
